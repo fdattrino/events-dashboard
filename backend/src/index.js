@@ -11,9 +11,18 @@ const {
 
 const app = express();
 
+const allowedOrigins = new Set(env.corsOrigins);
+
 app.use(
   cors({
-    origin: env.corsOrigin
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error("Not allowed by CORS"));
+    }
   })
 );
 app.use(express.json());
